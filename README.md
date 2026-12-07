@@ -51,6 +51,9 @@
 | `pixi run teleop-arena` | Drives it around the arena with the keyboard |
 | `pixi run viewer` | Opens MuJoCo's standalone viewer; drag a model XML into it |
 | `pixi run viewer --mjcf=examples/falling_box.xml` | Opens the viewer with a model loaded |
+| `pixi run lint` | Checks the code with [ruff](https://docs.astral.sh/ruff/) (rules in `ruff.toml`); add `--fix` to apply safe fixes |
+| `pixi run format` | Formats the code with ruff; add `--check` to only check |
+| `pixi run typecheck` | Checks types with [ty](https://docs.astral.sh/ty/) (settings in `ty.toml`); MuJoCo has no type stubs, so calls to it are not checked |
 | `pixi shell` | Opens a shell inside the environment (`exit` to leave) |
 
 In the viewer: left-drag rotates, right-drag pans, scroll zooms. Double-click a body to select it, then Ctrl + right-drag to push it around.

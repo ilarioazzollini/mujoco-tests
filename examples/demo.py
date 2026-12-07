@@ -1,4 +1,5 @@
-"""Run a simulation loop with a live viewer.
+"""
+Run a simulation loop with a live viewer.
 
 On macOS this must be started with `mjpython`; `pixi run demo` takes care of it.
 """

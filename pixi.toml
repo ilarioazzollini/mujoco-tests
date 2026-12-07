@@ -13,6 +13,9 @@ teleop = { cmd = "python examples/teleop.py", description = "Drive the TurtleBot
 arena = { cmd = "python -m mujoco.viewer --mjcf=models/turtlebot3/arena.xml", description = "TurtleBot3 Burger in an arena with walls and pillars" }
 teleop-arena = { cmd = "python examples/teleop.py models/turtlebot3/arena.xml", description = "Drive the TurtleBot3 around the arena" }
 viewer = { cmd = "python -m mujoco.viewer", description = "MuJoCo's standalone viewer (drag and drop a model)" }
+lint = { cmd = "ruff check .", description = "Lint the code with ruff" }
+format = { cmd = "ruff format .", description = "Format the code with ruff" }
+typecheck = { cmd = "ty check", description = "Check types with ty" }
 
 # On macOS, launch_passive only works under mjpython.
 [target.osx.tasks]
@@ -21,6 +24,8 @@ demo = { cmd = "mjpython examples/demo.py", description = "Simulation loop with 
 [dependencies]
 python = "3.13.*"
 mujoco-python = ">=3.17,<4"
+ruff = ">=0.17.6,<0.18"
+ty = ">=1.2.0,<2"
 
 # On Wayland, use XWayland: native Wayland gives a window without a title bar
 # and an OpenGL error when the MuJoCo viewer starts.

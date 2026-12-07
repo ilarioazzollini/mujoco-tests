@@ -1,0 +1,3 @@
+[analysis]
+# MuJoCo's compiled modules have no type stubs, so ty can't see what is in them.
+replace-imports-with-any = ["mujoco.**"]

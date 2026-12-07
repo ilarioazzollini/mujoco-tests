@@ -10,7 +10,10 @@ Run everything through pixi; `pixi task list` shows all tasks.
 
 ```sh
 pixi install --locked   # set up the environment
-pixi run check          # headless install check (the only automated check; no test suite or linter)
+pixi run check          # headless install check (no test suite)
+pixi run lint           # ruff check, rules in ruff.toml; add --fix for safe fixes
+pixi run format         # ruff format; add --check to only check
+pixi run typecheck      # ty check; mujoco counts as Any (ty.toml) because it has no type stubs
 pixi run teleop-arena   # drive the robot around the arena, with lidar hits drawn
 pixi run arena          # same arena in MuJoCo's viewer
 pixi run python examples/<script>.py
