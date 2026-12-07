@@ -6,3 +6,6 @@
 MUJOCO_LOG.TXT
 
 __pycache__/
+
+# Rust build output
+rust/target/

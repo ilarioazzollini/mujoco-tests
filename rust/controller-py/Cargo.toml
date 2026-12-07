@@ -1,0 +1,18 @@
+[package]
+name = "controller-py"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "tb3_controller"
+crate-type = ["cdylib"]
+# Test the controller crate instead: this one only converts types.
+test = false
+doctest = false
+
+[dependencies]
+controller = { path = "../controller" }
+# numpy and pyo3 must have the same 0.x version.
+numpy = "0.30"
+pyo3 = "0.30"

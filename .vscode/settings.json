@@ -1,0 +1,18 @@
+{
+    // Restart extensions once direnv has loaded the pixi environment, so they use its tools.
+    "direnv.restart.automatic": true,
+
+    "editor.formatOnSave": true,
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports.ruff": "explicit",
+            "source.fixAll.ruff": "explicit"
+        }
+    },
+
+    "rust-analyzer.linkedProjects": ["rust/Cargo.toml"],
+    "rust-analyzer.check.command": "clippy",
+    // Build in a separate folder, so the editor and pixi tasks don't block each other.
+    "rust-analyzer.cargo.targetDir": true
+}

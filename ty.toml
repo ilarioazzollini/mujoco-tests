@@ -1,3 +1,7 @@
 [analysis]
 # MuJoCo's compiled modules have no type stubs, so ty can't see what is in them.
 replace-imports-with-any = ["mujoco.**"]
+
+[environment]
+# The Rust module's type stub, so ty works without building it first.
+extra-paths = ["rust/controller-py"]

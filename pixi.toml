@@ -6,16 +6,29 @@ platforms = ['linux-64', 'osx-arm64', 'osx-64', 'win-64', 'linux-aarch64']
 version = "0.1.0"
 
 [tasks]
+# Simulation
 check = { cmd = "python examples/check.py", description = "Headless install check" }
 demo = { cmd = "python examples/demo.py", description = "Simulation loop with a live viewer" }
 turtlebot = { cmd = "python -m mujoco.viewer --mjcf=models/turtlebot3/world.xml", description = "TurtleBot3 Burger in an empty grid world" }
 teleop = { cmd = "python examples/teleop.py", description = "Drive the TurtleBot3 with the keyboard" }
 arena = { cmd = "python -m mujoco.viewer --mjcf=models/turtlebot3/arena.xml", description = "TurtleBot3 Burger in an arena with walls and pillars" }
 teleop-arena = { cmd = "python examples/teleop.py models/turtlebot3/arena.xml", description = "Drive the TurtleBot3 around the arena" }
+goto = { cmd = "python examples/goto.py", depends-on = ["build"], description = "Let the Rust controller drive the TurtleBot3 to a goal" }
+goto-arena = { cmd = "python examples/goto.py --world models/turtlebot3/arena.xml", depends-on = ["build"], description = "Let the Rust controller drive it to a goal in the arena" }
 viewer = { cmd = "python -m mujoco.viewer", description = "MuJoCo's standalone viewer (drag and drop a model)" }
-lint = { cmd = "ruff check .", description = "Lint the code with ruff" }
-format = { cmd = "ruff format .", description = "Format the code with ruff" }
-typecheck = { cmd = "ty check", description = "Check types with ty" }
+
+# Development, for the whole project
+build = { cmd = "maturin develop --manifest-path rust/controller-py/Cargo.toml", description = "Compile the Rust controller and install it as a Python module" }
+test = { cmd = "cargo test --manifest-path rust/Cargo.toml -p controller", description = "Run the tests (only Rust has them so far)" }
+format = { depends-on = ["format-python", "format-rust"], description = "Format all the code" }
+lint = { depends-on = ["lint-python", "typecheck-python", "lint-rust"], description = "Lint and type-check all the code" }
+
+# Development, for one language
+format-python = { cmd = "ruff format .", description = "Format the Python code with ruff" }
+format-rust = { cmd = "cargo fmt --manifest-path rust/Cargo.toml --all", description = "Format the Rust code with rustfmt" }
+lint-python = { cmd = "ruff check .", description = "Lint the Python code with ruff" }
+lint-rust = { cmd = "cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings", description = "Lint the Rust code with clippy" }
+typecheck-python = { cmd = "ty check", description = "Check the Python types with ty" }
 
 # On macOS, launch_passive only works under mjpython.
 [target.osx.tasks]
@@ -26,6 +39,10 @@ python = "3.13.*"
 mujoco-python = ">=3.17,<4"
 ruff = ">=0.17.6,<0.18"
 ty = ">=1.2.0,<2"
+rust = ">=1.100.1,<1.101"
+maturin = ">=1.16.0,<2"
+pip = ">=26.3,<27"
+rust-src = ">=1.100.1,<1.101"  # for rust-analyzer; keep in step with rust
 
 # On Wayland, use XWayland: native Wayland gives a window without a title bar
 # and an OpenGL error when the MuJoCo viewer starts.

@@ -37,7 +37,7 @@
    pixi run check
    ```
 
-   A warning about a skipped `pyopengl` post-link script is harmless (it only tests for an OpenGL driver on Linux). The check should end with `OK`. Python and MuJoCo come from pixi; nothing else needs installing, apart from working graphics drivers on Ubuntu and Windows.
+   A warning about a skipped `pyopengl` post-link script is harmless (it only tests for an OpenGL driver on Linux). The check should end with `OK`. Python, MuJoCo and Rust come from pixi; nothing else needs installing, apart from working graphics drivers on Ubuntu and Windows, and a system compiler for the [Rust controller](#rust-controller) on macOS and Windows.
 
 ## Run
 
@@ -49,16 +49,15 @@
 | `pixi run teleop` | Drives the TurtleBot with the keyboard |
 | `pixi run arena` | Opens the TurtleBot in an arena with walls and pillars |
 | `pixi run teleop-arena` | Drives it around the arena with the keyboard |
+| `pixi run goto` | Lets the [Rust controller](#rust-controller) drive it to a goal point |
+| `pixi run goto-arena` | Does the same in the arena |
 | `pixi run viewer` | Opens MuJoCo's standalone viewer; drag a model XML into it |
 | `pixi run viewer --mjcf=examples/falling_box.xml` | Opens the viewer with a model loaded |
-| `pixi run lint` | Checks the code with [ruff](https://docs.astral.sh/ruff/) (rules in `ruff.toml`); add `--fix` to apply safe fixes |
-| `pixi run format` | Formats the code with ruff; add `--check` to only check |
-| `pixi run typecheck` | Checks types with [ty](https://docs.astral.sh/ty/) (settings in `ty.toml`); MuJoCo has no type stubs, so calls to it are not checked |
 | `pixi shell` | Opens a shell inside the environment (`exit` to leave) |
 
 In the viewer: left-drag rotates, right-drag pans, scroll zooms. Double-click a body to select it, then Ctrl + right-drag to push it around.
 
-With `pixi run teleop` or `teleop-arena`, hold W/A/S/D or the arrow keys to drive and release to stop. R resets, Esc quits, drag rotates the camera, scroll zooms. Red dots show what the lidar sees. Speeds are capped at the real Burger's limits (0.22 m/s, 2.84 rad/s). To go slower, lower them at the top of `examples/teleop.py`; to go faster, also raise the wheel limit (`ctrlrange`) in `turtlebot3_burger.xml`.
+With `pixi run teleop` or `teleop-arena`, hold W/A/S/D or the arrow keys to drive and release to stop. R resets, Esc quits, drag rotates the camera, scroll zooms. Red dots show what the lidar sees. Speeds are capped at the real Burger's limits (0.22 m/s, 2.84 rad/s). To go slower, lower them at the top of `examples/robot_window.py`; to go faster, also raise the wheel limit (`ctrlrange`) in `turtlebot3_burger.xml`.
 
 With `pixi run turtlebot` or `arena`, use the `tb3_wheel_left` and `tb3_wheel_right` sliders in the viewer's **Control** panel (right side). They set wheel speeds in rad/s: equal values go straight, different values turn. The worlds are `world.xml` (empty) and `arena.xml` in `models/turtlebot3/`; add obstacles there. The arena is the `turtlebot3_world` from the TurtleBot3 navigation tutorials, with the same coordinates and start pose. The robot model comes from [ROBOTIS](https://github.com/ROBOTIS-GIT/robotis_mujoco_menagerie) (Apache-2.0), with small fixes listed at the top of `turtlebot3_burger.xml`.
 
@@ -74,6 +73,90 @@ ranges = lidar.scan(data)  # metres; index 0 is straight ahead, 90 is left
 ```
 
 `inf` means nothing in range, `-inf` means closer than 0.12 m (the same convention as ROS).
+
+### Rust controller
+
+`pixi run goto` compiles the controller in `rust/`, then lets it drive the robot. **Double-click the floor to choose a goal**, shown as a green dot. The other controls are the same as in `teleop`.
+
+```sh
+pixi run goto              # wait for a double-click
+pixi run goto 1 0.5        # start with a goal: x and y, in metres
+pixi run goto-arena -1 0.5 # the same, in the arena
+```
+
+The controller gets the robot's pose and a lidar scan 5 times per second, and returns linear and angular speeds. It heads for the clear direction closest to the goal. It has no map or memory, so it can get stuck, and it keeps trying if the goal can't be reached. The logic and its settings are in `rust/controller/src/lib.rs`. `rust/controller` is plain Rust; `rust/controller-py` makes it available to Python as `tb3_controller`, using [PyO3](https://pyo3.rs) and [maturin](https://www.maturin.rs).
+
+Compiling needs an internet connection the first time, and a system compiler that pixi can't install:
+
+- **Ubuntu:** nothing extra.
+- **macOS:** Apple's Command Line Tools (`xcode-select --install`).
+- **Windows:** Microsoft's [C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), with "Desktop development with C++". Not tested yet.
+
+The other simulation commands work without it.
+
+## Develop
+
+| Command | Python | Rust |
+| --- | --- | --- |
+| `pixi run format` | [ruff](https://docs.astral.sh/ruff/) | rustfmt |
+| `pixi run lint` | ruff (rules in `ruff.toml`) and [ty](https://docs.astral.sh/ty/) (settings in `ty.toml`) | clippy |
+| `pixi run test` | No tests yet | `cargo test` |
+| `pixi run build` | Nothing to build | Compiles the controller; `goto` does this by itself |
+
+For one language, use `format-python`, `lint-python`, `typecheck-python`, `format-rust` or `lint-rust`. These also take extra options, such as `pixi run lint-python --fix` or `pixi run format-python --check`. `lint`, `test` and `build` need the [system compiler](#rust-controller); `lint-python` and `typecheck-python` don't.
+
+MuJoCo has no type stubs, so ty doesn't check calls to it.
+
+## VS Code
+
+The settings in `.vscode/` format Python and Rust on save, and show problems from ruff, ty and clippy in the editor (clippy updates on save). The tools come from the pixi environment, which [direnv](https://direnv.net) activates.
+
+### Extensions
+
+Install them once per machine. The commands are the same in a terminal and in PowerShell:
+
+```sh
+code --install-extension mkhl.direnv
+code --install-extension ms-python.python
+code --install-extension charliermarsh.ruff
+code --install-extension astral-sh.ty
+code --install-extension rust-lang.rust-analyzer
+code --install-extension usernamehw.errorlens
+```
+
+On Windows, skip `mkhl.direnv`. If macOS can't find `code`, run "Shell Command: Install 'code' command in PATH" from VS Code's command palette.
+
+VS Code may also suggest a Pixi extension. It isn't needed.
+
+### Environment
+
+On Ubuntu and macOS:
+
+1. Install direnv (once per machine):
+
+   ```sh
+   pixi global install direnv
+   ```
+
+   Then add its hook to your shell's startup file, so that direnv runs whenever you enter or leave this folder. Run the command for your shell, then open a new terminal:
+
+   ```sh
+   # zsh (the default on macOS)
+   echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+   ```
+
+   ```sh
+   # bash (the default on Ubuntu)
+   echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
+   ```
+
+2. In this folder, run `direnv allow` twice: first for `.envrc`, then for `pixi.toml` and `pixi.lock`.
+
+3. Open the project with `code .`.
+
+**Run `direnv allow` again whenever `pixi.toml` or `pixi.lock` changes**, for example after `pixi add` or `git pull`. Until then, VS Code doesn't have the pixi environment and may use other versions of the tools, without a warning. If it doesn't pick up the change, run "direnv: Reload environment" from the command palette.
+
+On Windows, skip direnv and open VS Code with `pixi run code .` instead (not tested yet). This also works on the other systems.
 
 ## Change the environment
 
