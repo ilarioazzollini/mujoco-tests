@@ -1,0 +1,14 @@
+<mujoco model="falling_box">
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".2 .3 .4" rgb2=".1 .2 .3" width="300" height="300"/>
+    <material name="grid" texture="grid" texrepeat="8 8"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1"/>
+    <geom name="floor" type="plane" size="2 2 .1" material="grid"/>
+    <body name="box" pos="0 0 1" euler="20 30 0">
+      <freejoint/>
+      <geom type="box" size=".1 .1 .1" rgba=".9 .3 .2 1" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>

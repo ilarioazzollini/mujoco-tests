@@ -1,0 +1,55 @@
+<mujoco model="turtlebot3_arena">
+  <!--
+    The "turtlebot3_world" arena from the TurtleBot3 navigation tutorials, rebuilt from
+    https://github.com/ROBOTIS-GIT/turtlebot3_simulations (commit 9be186f, Apache-2.0).
+    Same floor plan, coordinates and start pose as the Gazebo version. Walls and pillars are
+    0.5 m tall here and hexagons 0.6 m (the original walls and hexagons are taller), so
+    the camera can see over them.
+  -->
+  <include file="floor.xml"/>
+
+  <asset>
+    <model name="burger" file="turtlebot3_burger.xml"/>
+    <material name="wall" rgba="0.25 0.25 0.28 1"/>
+    <material name="pillar" rgba="0.95 0.95 0.95 1"/>
+    <material name="hexagon" rgba="0.2 0.65 0.3 1"/>
+    <!-- One side of the outer wall, with angled ends so the six sides meet exactly. -->
+    <mesh name="wall"
+      vertex="2.54 -1.46647 0    2.54 1.46647 0    2.8575 -1.64978 0    2.8575 1.64978 0
+              2.54 -1.46647 0.5  2.54 1.46647 0.5  2.8575 -1.64978 0.5  2.8575 1.64978 0.5"/>
+    <!-- Hexagonal prisms: scale is radius, radius, height. -->
+    <mesh name="hexagon_large" scale="1.17317 1.17317 0.6"
+      vertex="1 0 0  .5 .866025 0  -.5 .866025 0  -1 0 0  -.5 -.866025 0  .5 -.866025 0
+              1 0 1  .5 .866025 1  -.5 .866025 1  -1 0 1  -.5 -.866025 1  .5 -.866025 1"/>
+    <mesh name="hexagon_small" scale="0.80656 0.80656 0.6"
+      vertex="1 0 0  .5 .866025 0  -.5 .866025 0  -1 0 0  -.5 -.866025 0  .5 -.866025 0
+              1 0 1  .5 .866025 1  -.5 .866025 1  -1 0 1  -.5 -.866025 1  .5 -.866025 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- Robot start pose -->
+    <frame pos="-2 -0.5 0">
+      <attach model="burger" prefix="tb3_"/>
+    </frame>
+
+    <!-- Outer wall: six sides in a ring, 2.54 m from the centre to each inner face. -->
+    <frame euler="0 0 30">
+      <replicate count="6" euler="0 0 60">
+        <geom name="wall" type="mesh" mesh="wall" material="wall"/>
+      </replicate>
+    </frame>
+
+    <!-- 3 x 3 pillars, 1.1 m apart -->
+    <replicate count="3" offset="1.1 0 0">
+      <replicate count="3" offset="0 1.1 0">
+        <geom name="pillar" type="cylinder" pos="-1.1 -1.1 0.25" size="0.15 0.25" material="pillar"/>
+      </replicate>
+    </replicate>
+
+    <geom name="head" type="mesh" mesh="hexagon_large" pos="3.5 0 0" material="hexagon"/>
+    <geom name="left_hand" type="mesh" mesh="hexagon_small" pos="1.8 2.7 0" material="hexagon"/>
+    <geom name="right_hand" type="mesh" mesh="hexagon_small" pos="1.8 -2.7 0" material="hexagon"/>
+    <geom name="left_foot" type="mesh" mesh="hexagon_small" pos="-1.8 2.7 0" material="hexagon"/>
+    <geom name="right_foot" type="mesh" mesh="hexagon_small" pos="-1.8 -2.7 0" material="hexagon"/>
+  </worldbody>
+</mujoco>

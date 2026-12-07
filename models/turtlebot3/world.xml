@@ -1,0 +1,14 @@
+<mujoco model="turtlebot3_empty_world">
+  <include file="floor.xml"/>
+
+  <asset>
+    <model name="burger" file="turtlebot3_burger.xml"/>
+  </asset>
+
+  <worldbody>
+    <!-- Robot start pose -->
+    <frame pos="0 0 0">
+      <attach model="burger" prefix="tb3_"/>
+    </frame>
+  </worldbody>
+</mujoco>
